@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#6C3FC5">
+    <meta name="description" content="Calcula fácilmente la cantidad de resina epoxi y endurecedor para tus proyectos.">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Resina Calc">
+    <title>Calculadora Resina Epoxi</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --primary: #6C3FC5;
+            --primary-dark: #4f2d9e;
+            --primary-light: #ede7f6;
+            --accent: #B06CFA;
+            --text: #1a1a2e;
+            --text-light: #555;
+            --bg: #f5f3ff;
+            --card: #ffffff;
+            --border: #e0d7f5;
+            --success: #2ecc71;
+            --radius: 16px;
+            --shadow: 0 4px 20px rgba(108,63,197,0.10);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── HEADER ── */
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: white;
+            padding: 20px 20px 30px;
+            text-align: center;
+        }
+
+        header .icon {
+            font-size: 42px;
+            margin-bottom: 6px;
+        }
+
+        header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        header p {
+            font-size: 13px;
+            opacity: 0.85;
+            margin-top: 4px;
+        }
+
+        /* ── MAIN ── */
+        main {
+            flex: 1;
+            padding: 0 16px 32px;
+            margin-top: -14px;
+        }
+
+        /* ── CARD ── */
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .card-title {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--primary);
+            margin-bottom: 14px;
+        }
+
+        /* ── RESIN SELECTOR ── */
+        .resin-pills {
+            display: flex;
+            gap: 10px;
+        }
+
+        .resin-pill {
+            flex: 1;
+            padding: 12px 8px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .resin-pill.active {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .resin-pill .pill-title {
+            font-weight: 700;
+            font-size: 15px;
+            color: var(--text);
+        }
+
+        .resin-pill.active .pill-title {
+            color: var(--primary);
+        }
+
+        .resin-pill .pill-sub {
+            font-size: 11px;
+            color: var(--text-light);
+            margin-top: 3px;
+        }
+
+        /* ── TABS ── */
+        .tabs {
+            display: flex;
+            background: var(--primary-light);
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 10px;
+            background: transparent;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            font-weight: 700;
+            box-shadow: 0 2px 8px rgba(108,63,197,0.25);
+        }
+
+        /* ── SHAPE SELECTOR ── */
+        .shape-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .shape-btn {
+            padding: 12px 6px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .shape-btn.active {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .shape-btn .shape-icon {
+            font-size: 22px;
+            display: block;
+        }
+
+        .shape-btn .shape-label {
+            font-size: 11px;
+            color: var(--text-light);
+            margin-top: 4px;
+            display: block;
+        }
+
+        .shape-btn.active .shape-label {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* ── FORM ── */
+        .field {
+            margin-bottom: 14px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-light);
+            margin-bottom: 6px;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 13px 16px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 16px;
+            color: var(--text);
+            background: white;
+            transition: border-color 0.2s;
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            opacity: 0;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .input-unit {
+            position: relative;
+        }
+
+        .input-unit input {
+            padding-right: 48px;
+        }
+
+        .input-unit .unit {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 13px;
+            color: var(--text-light);
+            font-weight: 600;
+            pointer-events: none;
+        }
+
+        /* ── RESULTS ── */
+        .results-card {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            border-radius: var(--radius);
+            padding: 20px;
+            color: white;
+            box-shadow: 0 6px 24px rgba(108,63,197,0.30);
+        }
+
+        .results-card .card-title {
+            color: rgba(255,255,255,0.75);
+            margin-bottom: 18px;
+        }
+
+        .result-main {
+            text-align: center;
+            margin-bottom: 18px;
+            padding: 14px;
+            background: rgba(255,255,255,0.12);
+            border-radius: 12px;
+        }
+
+        .result-main .result-label {
+            font-size: 12px;
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .result-main .result-value {
+            font-size: 36px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            line-height: 1.1;
+            margin: 4px 0;
+        }
+
+        .result-main .result-unit {
+            font-size: 13px;
+            opacity: 0.8;
+        }
+
+        .result-breakdown {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .result-item {
+            background: rgba(255,255,255,0.12);
+            border-radius: 12px;
+            padding: 14px;
+            text-align: center;
+        }
+
+        .result-item .item-label {
+            font-size: 11px;
+            opacity: 0.75;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 6px;
+        }
+
+        .result-item .item-value {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .result-item .item-unit {
+            font-size: 11px;
+            opacity: 0.75;
+        }
+
+        .result-extra {
+            margin-top: 10px;
+            padding: 10px 14px;
+            background: rgba(255,255,255,0.10);
+            border-radius: 10px;
+            text-align: center;
+            font-size: 13px;
+            opacity: 0.85;
+        }
+
+        /* ── INSTALL BANNER ── */
+        #install-banner {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 32px);
+            max-width: 480px;
+            background: var(--text);
+            color: white;
+            border-radius: 16px;
+            padding: 14px 18px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+            z-index: 100;
+            align-items: center;
+            gap: 12px;
+        }
+
+        #install-banner.show {
+            display: flex;
+        }
+
+        #install-banner .banner-text {
+            flex: 1;
+        }
+
+        #install-banner .banner-text strong {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 2px;
+        }
+
+        #install-banner .banner-text span {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        #install-btn {
+            padding: 8px 16px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        #dismiss-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            opacity: 0.6;
+            line-height: 1;
+        }
+
+        /* ── FOOTER ── */
+        footer {
+            text-align: center;
+            padding: 16px;
+            font-size: 12px;
+            color: var(--text-light);
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="icon">🧪</div>
+    <h1>Calculadora Resina Epoxi</h1>
+    <p>Calcula resina y endurecedor en segundos</p>
+</header>
+
+<main>
+
+    <!-- TIPO DE RESINA -->
+    <div class="card">
+        <div class="card-title">Tipo de Resina</div>
+        <div class="resin-pills">
+            <div class="resin-pill active" id="pill-1-1" onclick="selectResin('1-1')">
+                <div class="pill-title">1 : 1</div>
+                <div class="pill-sub">54% R · 46% E</div>
+            </div>
+            <div class="resin-pill" id="pill-2-1" onclick="selectResin('2-1')">
+                <div class="pill-title">2 : 1</div>
+                <div class="pill-sub">70% R · 30% E</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODO DE CÁLCULO -->
+    <div class="card">
+        <div class="tabs">
+            <button class="tab-btn active" id="tab-surface" onclick="switchTab('surface')">📐 Por Superficie</button>
+            <button class="tab-btn" id="tab-volume" onclick="switchTab('volume')">🧊 Por Volumen</button>
+        </div>
+
+        <!-- CÁLCULO POR SUPERFICIE -->
+        <div id="section-surface">
+            <div class="card-title">Dimensiones</div>
+            <div class="shape-grid">
+                <div class="shape-btn active" id="shape-rectangle" onclick="selectShape('rectangle')">
+                    <span class="shape-icon">⬜</span>
+                    <span class="shape-label">Rectangular</span>
+                </div>
+                <div class="shape-btn" id="shape-circle" onclick="selectShape('circle')">
+                    <span class="shape-icon">⭕</span>
+                    <span class="shape-label">Circular</span>
+                </div>
+                <div class="shape-btn" id="shape-oval" onclick="selectShape('oval')">
+                    <span class="shape-icon">🥚</span>
+                    <span class="shape-label">Ovalada</span>
+                </div>
+            </div>
+
+            <div id="fields-rect-oval">
+                <div class="field">
+                    <label>Largo</label>
+                    <div class="input-unit">
+                        <input type="number" id="inp-length" placeholder="0" min="0" oninput="calculate()">
+                        <span class="unit">cm</span>
+                    </div>
+                </div>
+                <div class="field">
+                    <label>Ancho</label>
+                    <div class="input-unit">
+                        <input type="number" id="inp-width" placeholder="0" min="0" oninput="calculate()">
+                        <span class="unit">cm</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="fields-circle" style="display:none;">
+                <div class="field">
+                    <label>Diámetro</label>
+                    <div class="input-unit">
+                        <input type="number" id="inp-diameter" placeholder="0" min="0" oninput="calculate()">
+                        <span class="unit">cm</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CÁLCULO POR VOLUMEN -->
+        <div id="section-volume" style="display:none;">
+            <div class="card-title">Volumen a rellenar</div>
+            <div class="field">
+                <label>Volumen necesario</label>
+                <div class="input-unit">
+                    <input type="number" id="inp-volume" placeholder="0" min="0" oninput="calculate()">
+                    <span class="unit">ml</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESULTADOS -->
+    <div class="results-card">
+        <div class="card-title">✨ Resultados</div>
+
+        <div id="res-surface">
+            <div class="result-main">
+                <div class="result-label">Mezcla total</div>
+                <div class="result-value" id="r-mixture">0</div>
+                <div class="result-unit">gramos</div>
+            </div>
+            <div class="result-breakdown">
+                <div class="result-item">
+                    <div class="item-label">🫙 Resina</div>
+                    <div class="item-value" id="r-resin">0</div>
+                    <div class="item-unit">gramos</div>
+                </div>
+                <div class="result-item">
+                    <div class="item-label">⚗️ Endurecedor</div>
+                    <div class="item-value" id="r-hardener">0</div>
+                    <div class="item-unit">gramos</div>
+                </div>
+            </div>
+            <div class="result-extra" id="r-area-info">Área: 0 cm²</div>
+        </div>
+
+        <div id="res-volume" style="display:none;">
+            <div class="result-main">
+                <div class="result-label">Peso total de la mezcla</div>
+                <div class="result-value" id="r-vol-weight">0</div>
+                <div class="result-unit">gramos</div>
+            </div>
+            <div class="result-breakdown">
+                <div class="result-item">
+                    <div class="item-label">🫙 Resina</div>
+                    <div class="item-value" id="r-vol-resin">0</div>
+                    <div class="item-unit">gramos</div>
+                </div>
+                <div class="result-item">
+                    <div class="item-label">⚗️ Endurecedor</div>
+                    <div class="item-value" id="r-vol-hardener">0</div>
+                    <div class="item-unit">gramos</div>
+                </div>
+            </div>
+            <div class="result-extra" id="r-vol-info">Volumen: 0 ml</div>
+        </div>
+    </div>
+
+</main>
+
+<footer>Calculadora Resina Epoxi · Funciona sin conexión</footer>
+
+<!-- BANNER INSTALAR -->
+<div id="install-banner">
+    <div class="banner-text">
+        <strong>Instalar en tu teléfono</strong>
+        <span>Úsala offline como app nativa</span>
+    </div>
+    <button id="install-btn" onclick="installApp()">Instalar</button>
+    <button id="dismiss-btn" onclick="dismissBanner()">✕</button>
+</div>
+
+<script>
+    // ── Estado ──
+    let currentRatio = '1-1';
+    let currentTab   = 'surface';
+    let currentShape = 'rectangle';
+    let deferredPrompt = null;
+
+    // ── Propiedades de resina ──
+    function getProps() {
+        return currentRatio === '1-1'
+            ? { resin: 0.54, hardener: 0.46, density: 1.17 }
+            : { resin: 0.70, hardener: 0.30, density: 1.15 };
+    }
+
+    // ── Selección de ratio ──
+    function selectResin(ratio) {
+        currentRatio = ratio;
+        document.getElementById('pill-1-1').classList.toggle('active', ratio === '1-1');
+        document.getElementById('pill-2-1').classList.toggle('active', ratio === '2-1');
+        calculate();
+    }
+
+    // ── Tabs ──
+    function switchTab(tab) {
+        currentTab = tab;
+        document.getElementById('tab-surface').classList.toggle('active', tab === 'surface');
+        document.getElementById('tab-volume').classList.toggle('active', tab === 'volume');
+        document.getElementById('section-surface').style.display = tab === 'surface' ? 'block' : 'none';
+        document.getElementById('section-volume').style.display  = tab === 'volume'  ? 'block' : 'none';
+        document.getElementById('res-surface').style.display = tab === 'surface' ? 'block' : 'none';
+        document.getElementById('res-volume').style.display  = tab === 'volume'  ? 'block' : 'none';
+        calculate();
+    }
+
+    // ── Shapes ──
+    function selectShape(shape) {
+        currentShape = shape;
+        ['rectangle','circle','oval'].forEach(s => {
+            document.getElementById('shape-' + s).classList.toggle('active', s === shape);
+        });
+        document.getElementById('fields-rect-oval').style.display =
+            (shape === 'rectangle' || shape === 'oval') ? 'block' : 'none';
+        document.getElementById('fields-circle').style.display =
+            shape === 'circle' ? 'block' : 'none';
+        calculate();
+    }
+
+    // ── Cálculo principal ──
+    function calculate() {
+        const props = getProps();
+
+        if (currentTab === 'surface') {
+            let area = 0;
+            if (currentShape === 'rectangle') {
+                const l = parseFloat(document.getElementById('inp-length').value) || 0;
+                const w = parseFloat(document.getElementById('inp-width').value)  || 0;
+                area = l * w;
+            } else if (currentShape === 'circle') {
+                const d = parseFloat(document.getElementById('inp-diameter').value) || 0;
+                area = Math.PI * (d / 2) * (d / 2);
+            } else { // oval
+                const l = parseFloat(document.getElementById('inp-length').value) || 0;
+                const w = parseFloat(document.getElementById('inp-width').value)  || 0;
+                area = Math.PI * (l / 2) * (w / 2);
+            }
+
+            const mixture  = area * 0.10;
+            const resin    = mixture * props.resin;
+            const hardener = mixture * props.hardener;
+
+            document.getElementById('r-mixture').textContent  = fmt(mixture);
+            document.getElementById('r-resin').textContent    = fmt(resin);
+            document.getElementById('r-hardener').textContent = fmt(hardener);
+            document.getElementById('r-area-info').textContent = 'Área: ' + fmt(area) + ' cm²  ·  Capa de ~1 mm';
+
+        } else {
+            const vol        = parseFloat(document.getElementById('inp-volume').value) || 0;
+            const totalWeight = vol * props.density;
+            const resin      = totalWeight * props.resin;
+            const hardener   = totalWeight * props.hardener;
+
+            document.getElementById('r-vol-weight').textContent  = fmt(totalWeight);
+            document.getElementById('r-vol-resin').textContent   = fmt(resin);
+            document.getElementById('r-vol-hardener').textContent = fmt(hardener);
+            document.getElementById('r-vol-info').textContent    = 'Densidad aprox: ' + props.density + ' g/ml';
+        }
+    }
+
+    function fmt(n) {
+        if (n === 0) return '0';
+        if (n < 10)  return n.toFixed(2);
+        return n.toFixed(1);
+    }
+
+    // ── PWA: instalar ──
+    window.addEventListener('beforeinstallprompt', e => {
+        e.preventDefault();
+        deferredPrompt = e;
+        const banner = document.getElementById('install-banner');
+        // Solo mostrar si no fue descartado antes
+        if (!localStorage.getItem('installDismissed')) {
+            banner.classList.add('show');
+        }
+    });
+
+    function installApp() {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(() => {
+            deferredPrompt = null;
+            document.getElementById('install-banner').classList.remove('show');
+        });
+    }
+
+    function dismissBanner() {
+        document.getElementById('install-banner').classList.remove('show');
+        localStorage.setItem('installDismissed', '1');
+    }
+
+    window.addEventListener('appinstalled', () => {
+        document.getElementById('install-banner').classList.remove('show');
+    });
+
+    // ── Service Worker ──
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('sw.js');
+        });
+    }
+</script>
+</body>
+</html>
